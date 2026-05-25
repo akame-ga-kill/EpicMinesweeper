@@ -1,0 +1,445 @@
+﻿<Window x:Class="EpicMinesweeper.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="💣 Epic Minesweeper" Height="750" Width="1100"
+        MinHeight="600" MinWidth="900"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource BgBrush}">
+
+    <Window.Resources>
+
+        <SolidColorBrush x:Key="BgBrush"          Color="#0F0F13"/>
+        <SolidColorBrush x:Key="PanelBrush"        Color="#1A1A24"/>
+        <SolidColorBrush x:Key="PanelBorderBrush"  Color="#2E2E42"/>
+        <SolidColorBrush x:Key="TextBrush"         Color="#E8E8F0"/>
+        <SolidColorBrush x:Key="TextMutedBrush"    Color="#6A6A88"/>
+        <SolidColorBrush x:Key="AccentBrush"       Color="#4A7EFF"/>
+        <SolidColorBrush x:Key="AccentHoverBrush"  Color="#6B96FF"/>
+        <SolidColorBrush x:Key="CellUnrevBrush"    Color="#252535"/>
+        <SolidColorBrush x:Key="CellUnrevHovBrush" Color="#343450"/>
+        <SolidColorBrush x:Key="CellRevBrush"      Color="#14141E"/>
+        <SolidColorBrush x:Key="CellBorderBrush"   Color="#3A3A55"/>
+        <SolidColorBrush x:Key="StatCardBrush"     Color="#16161F"/>
+        <SolidColorBrush x:Key="SeparatorBrush"    Color="#2E2E42"/>
+
+        <SolidColorBrush x:Key="ComboBgBrush"      Color="#252535"/>
+        <SolidColorBrush x:Key="ComboTextBrush"    Color="#E8E8F0"/>
+
+        <Style x:Key="CellButtonStyle" TargetType="Button">
+            <Setter Property="Background"   Value="{DynamicResource CellUnrevBrush}"/>
+            <Setter Property="Foreground"   Value="{DynamicResource TextBrush}"/>
+            <Setter Property="FontSize"     Value="14"/>
+            <Setter Property="FontWeight"   Value="Bold"/>
+            <Setter Property="Margin"       Value="0.5"/>
+            <Setter Property="Padding"      Value="0"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor"       Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Root"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="3"
+                                BorderBrush="{DynamicResource CellBorderBrush}"
+                                BorderThickness="1"
+                                RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <ScaleTransform x:Name="ScaleT" ScaleX="1" ScaleY="1"/>
+                            </Border.RenderTransform>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <EventTrigger RoutedEvent="MouseEnter">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="ScaleT" Storyboard.TargetProperty="ScaleX" To="1.06" Duration="0:0:0.1"/>
+                                        <DoubleAnimation Storyboard.TargetName="ScaleT" Storyboard.TargetProperty="ScaleY" To="1.06" Duration="0:0:0.1"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                            <EventTrigger RoutedEvent="MouseLeave">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="ScaleT" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.12"/>
+                                        <DoubleAnimation Storyboard.TargetName="ScaleT" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.12"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                            <EventTrigger RoutedEvent="PreviewMouseLeftButtonDown">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="ScaleT" Storyboard.TargetProperty="ScaleX" To="0.92" Duration="0:0:0.05"/>
+                                        <DoubleAnimation Storyboard.TargetName="ScaleT" Storyboard.TargetProperty="ScaleY" To="0.92" Duration="0:0:0.05"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                            <EventTrigger RoutedEvent="PreviewMouseLeftButtonUp">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="ScaleT" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.1"/>
+                                        <DoubleAnimation Storyboard.TargetName="ScaleT" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.1"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ThemeButtonStyle" TargetType="Button">
+            <Setter Property="Padding"          Value="10,7"/>
+            <Setter Property="FontSize"         Value="11"/>
+            <Setter Property="FontWeight"       Value="SemiBold"/>
+            <Setter Property="Cursor"           Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="BorderThickness"  Value="1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6"
+                                RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <ScaleTransform x:Name="S"/>
+                            </Border.RenderTransform>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <EventTrigger RoutedEvent="MouseEnter">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="S" Storyboard.TargetProperty="ScaleX" To="1.04" Duration="0:0:0.1"/>
+                                        <DoubleAnimation Storyboard.TargetName="S" Storyboard.TargetProperty="ScaleY" To="1.04" Duration="0:0:0.1"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                            <EventTrigger RoutedEvent="MouseLeave">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="S" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.15"/>
+                                        <DoubleAnimation Storyboard.TargetName="S" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.15"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+            <Setter Property="Padding"          Value="12,10"/>
+            <Setter Property="FontSize"         Value="13"/>
+            <Setter Property="FontWeight"       Value="Bold"/>
+            <Setter Property="Cursor"           Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Background"       Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Foreground"       Value="White"/>
+            <Setter Property="BorderThickness"  Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8"
+                                RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <ScaleTransform x:Name="S"/>
+                            </Border.RenderTransform>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <EventTrigger RoutedEvent="MouseEnter">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="S" Storyboard.TargetProperty="ScaleX" To="1.03" Duration="0:0:0.12"/>
+                                        <DoubleAnimation Storyboard.TargetName="S" Storyboard.TargetProperty="ScaleY" To="1.03" Duration="0:0:0.12"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                            <EventTrigger RoutedEvent="MouseLeave">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="S" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.15"/>
+                                        <DoubleAnimation Storyboard.TargetName="S" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.15"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                            <EventTrigger RoutedEvent="PreviewMouseLeftButtonDown">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="S" Storyboard.TargetProperty="ScaleX" To="0.96" Duration="0:0:0.07"/>
+                                        <DoubleAnimation Storyboard.TargetName="S" Storyboard.TargetProperty="ScaleY" To="0.96" Duration="0:0:0.07"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="ComboBox">
+            <Setter Property="Background"   Value="#F5F5FA"/>
+            <Setter Property="Foreground"   Value="#1A1A24"/>
+            <Setter Property="BorderBrush"  Value="{DynamicResource PanelBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding"      Value="8,6"/>
+            <Setter Property="FontSize"     Value="12"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Background" Value="#F5F5FA"/>
+            <Setter Property="Foreground" Value="#1A1A24"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border x:Name="Bd" 
+                                Background="{TemplateBinding Background}" 
+                                SnapsToDevicePixels="true"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" 
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#E5E5F0"/>
+                                <Setter Property="Foreground" Value="#000000"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#4A7EFF"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="StatCardStyle" TargetType="Border">
+            <Setter Property="Background"    Value="{DynamicResource StatCardBrush}"/>
+            <Setter Property="BorderBrush"   Value="{DynamicResource PanelBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius"  Value="6"/>
+            <Setter Property="Padding"       Value="10,8"/>
+        </Style>
+
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="270"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0"
+                Background="{DynamicResource PanelBrush}"
+                BorderBrush="{DynamicResource PanelBorderBrush}"
+                BorderThickness="0,0,1,0">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="16,18,16,18">
+
+                    <TextBlock Text="💣 EPIC MINESWEEPER"
+                               Foreground="{DynamicResource AccentBrush}"
+                               FontSize="15" FontWeight="Black"
+                               Margin="0,0,0,20"/>
+
+                    <TextBlock Text="ТЕМА" 
+                               Foreground="{DynamicResource TextMutedBrush}"
+                               FontSize="10" FontWeight="Bold" Margin="0,0,0,7"/>
+                    <UniformGrid Columns="3" Margin="0,0,0,18">
+                        <Button x:Name="BtnThemeDark"  Content="Темна"  Tag="dark"
+                                Style="{StaticResource ThemeButtonStyle}"
+                                Click="ThemeButton_Click" Margin="0,0,4,0"/>
+                        <Button x:Name="BtnThemeLight" Content="Світла" Tag="light"
+                                Style="{StaticResource ThemeButtonStyle}"
+                                Click="ThemeButton_Click" Margin="2,0,2,0"/>
+                        <Button x:Name="BtnThemeGreen" Content="Зелена" Tag="green"
+                                Style="{StaticResource ThemeButtonStyle}"
+                                Click="ThemeButton_Click" Margin="4,0,0,0"/>
+                    </UniformGrid>
+
+                    <TextBlock Text="РОЗМІР КАРТИ"
+                               Foreground="{DynamicResource TextMutedBrush}"
+                               FontSize="10" FontWeight="Bold" Margin="0,0,0,7"/>
+                    <ComboBox x:Name="SizeCombo" Margin="0,0,0,16"
+                              SelectionChanged="Settings_Changed">
+                        <ComboBoxItem Content="Крихітна  —  9 × 9"/>
+                        <ComboBoxItem Content="Мала      —  16 × 16" IsSelected="True"/>
+                        <ComboBoxItem Content="Середня   —  16 × 30"/>
+                        <ComboBoxItem Content="Велика    —  20 × 24"/>
+                        <ComboBoxItem Content="Гігантська — 24 × 30"/>
+                    </ComboBox>
+
+                    <TextBlock Text="КІЛЬКІСТЬ МІН"
+                               Foreground="{DynamicResource TextMutedBrush}"
+                               FontSize="10" FontWeight="Bold" Margin="0,0,0,7"/>
+                    <ComboBox x:Name="MinesCombo" Margin="0,0,0,6"
+                              SelectionChanged="Settings_Changed">
+                        <ComboBoxItem Content="Легко (10%)"/>
+                        <ComboBoxItem Content="Нормально (15%)" IsSelected="True"/>
+                        <ComboBoxItem Content="Складно (20%)"/>
+                    </ComboBox>
+
+                    <TextBlock x:Name="MineCountLabel"
+                               Foreground="{DynamicResource TextMutedBrush}"
+                               FontSize="11" Margin="0,0,0,20"/>
+
+                    <Button Content="▶  НОВА ГРА"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Click="StartGame_Click"
+                            Margin="0,0,0,20"/>
+
+                    <Border Height="1" Background="{DynamicResource SeparatorBrush}" Margin="0,0,0,16"/>
+
+                    <TextBlock Text="ПОТОЧНА ГРА"
+                               Foreground="{DynamicResource TextMutedBrush}"
+                               FontSize="10" FontWeight="Bold" Margin="0,0,0,10"/>
+                    <UniformGrid Columns="2" Margin="0,0,0,18">
+                        <Border Style="{StaticResource StatCardStyle}" Margin="0,0,4,0">
+                            <StackPanel>
+                                <TextBlock Text="💣 Мін" Foreground="{DynamicResource TextMutedBrush}" FontSize="10" Margin="0,0,0,3"/>
+                                <TextBlock x:Name="LiveMinesLeft" Text="—" Foreground="{DynamicResource AccentBrush}" FontSize="20" FontWeight="Bold"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource StatCardStyle}" Margin="4,0,0,0">
+                            <StackPanel>
+                                <TextBlock Text="⏱ Час" Foreground="{DynamicResource TextMutedBrush}" FontSize="10" Margin="0,0,0,3"/>
+                                <TextBlock x:Name="LiveTimer" Text="00:00" Foreground="{DynamicResource AccentBrush}" FontSize="20" FontWeight="Bold" FontFamily="Consolas"/>
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+
+                    <Border Height="1" Background="{DynamicResource SeparatorBrush}" Margin="0,0,0,16"/>
+
+                    <TextBlock Text="СТАТИСТИКА"
+                               Foreground="{DynamicResource TextMutedBrush}"
+                               FontSize="10" FontWeight="Bold" Margin="0,0,0,10"/>
+
+                    <Border Style="{StaticResource StatCardStyle}" Margin="0,0,0,6">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="🎮 Зіграно ігор" Foreground="{DynamicResource TextMutedBrush}" FontSize="11" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="StatsGamesPlayed" Grid.Column="1" Text="0" Foreground="{DynamicResource TextBrush}" FontSize="13" FontWeight="Bold"/>
+                        </Grid>
+                    </Border>
+                    <Border Style="{StaticResource StatCardStyle}" Margin="0,0,0,6">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="🏆 Перемог" Foreground="{DynamicResource TextMutedBrush}" FontSize="11" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="StatsGamesWon" Grid.Column="1" Text="0" Foreground="{DynamicResource TextBrush}" FontSize="13" FontWeight="Bold"/>
+                        </Grid>
+                    </Border>
+                    <Border Style="{StaticResource StatCardStyle}" Margin="0,0,0,6">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="📊 Відсоток перемог" Foreground="{DynamicResource TextMutedBrush}" FontSize="11" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="StatsWinRate" Grid.Column="1" Text="—" Foreground="{DynamicResource TextBrush}" FontSize="13" FontWeight="Bold"/>
+                        </Grid>
+                    </Border>
+                    <Border Style="{StaticResource StatCardStyle}" Margin="0,0,0,6">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="💣 Мін знайдено" Foreground="{DynamicResource TextMutedBrush}" FontSize="11" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="StatsMinesFound" Grid.Column="1" Text="0" Foreground="{DynamicResource TextBrush}" FontSize="13" FontWeight="Bold"/>
+                        </Grid>
+                    </Border>
+                    <Border Style="{StaticResource StatCardStyle}" Margin="0,0,0,6">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="🔲 Клітинок відкрито" Foreground="{DynamicResource TextMutedBrush}" FontSize="11" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="StatsCellsOpened" Grid.Column="1" Text="0" Foreground="{DynamicResource TextBrush}" FontSize="13" FontWeight="Bold"/>
+                        </Grid>
+                    </Border>
+                    <Border Style="{StaticResource StatCardStyle}" Margin="0,0,0,6">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="🚩 Прапорців поставлено" Foreground="{DynamicResource TextMutedBrush}" FontSize="11" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="StatsFlags" Grid.Column="1" Text="0" Foreground="{DynamicResource TextBrush}" FontSize="13" FontWeight="Bold"/>
+                        </Grid>
+                    </Border>
+                    <Border Style="{StaticResource StatCardStyle}" Margin="0,0,0,6">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="⚡ Найкращий час" Foreground="{DynamicResource TextMutedBrush}" FontSize="11" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="StatsBestTime" Grid.Column="1" Text="—" Foreground="{DynamicResource AccentBrush}" FontSize="13" FontWeight="Bold" FontFamily="Consolas"/>
+                        </Grid>
+                    </Border>
+
+                    <Border Height="1" Background="{DynamicResource SeparatorBrush}" Margin="0,16,0,12"/>
+                    <TextBlock Foreground="{DynamicResource TextMutedBrush}" FontSize="10" TextWrapping="Wrap" LineHeight="16">
+                        <Run>ЛКМ — відкрити клітинку</Run><LineBreak/>
+                        <Run>ПКМ — поставити / прибрати прапорець</Run>
+                    </TextBlock>
+
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <Grid Grid.Column="1">
+
+            <Canvas x:Name="ThemeTextureCanvas" IsHitTestVisible="False"/>
+
+            <Viewbox Margin="20" Stretch="Uniform" StretchDirection="DownOnly">
+                <UniformGrid x:Name="GameGrid"/>
+            </Viewbox>
+
+            <Border x:Name="OverlayPanel" Visibility="Collapsed" Background="#CC000000">
+                <Border.RenderTransform>
+                    <ScaleTransform x:Name="OverlayScale" ScaleX="1" ScaleY="1" CenterX="0.5" CenterY="0.5"/>
+                </Border.RenderTransform>
+                <Border HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Background="{DynamicResource PanelBrush}"
+                        BorderBrush="{DynamicResource PanelBorderBrush}"
+                        BorderThickness="1" CornerRadius="16" Padding="50,40"
+                        x:Name="OverlayCard" RenderTransformOrigin="0.5,0.5">
+                    <Border.RenderTransform>
+                        <ScaleTransform x:Name="CardScale" ScaleX="0.7" ScaleY="0.7"/>
+                    </Border.RenderTransform>
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock x:Name="OverlayEmoji"  FontSize="60" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                        <TextBlock x:Name="OverlayTitle"  FontSize="28" FontWeight="Black" HorizontalAlignment="Center" Margin="0,0,0,8" Foreground="{DynamicResource TextBrush}"/>
+                        <TextBlock x:Name="OverlaySubtitle" FontSize="14" HorizontalAlignment="Center" Margin="0,0,0,6" Foreground="{DynamicResource TextMutedBrush}"/>
+                        <TextBlock x:Name="OverlayRecord" FontSize="13" HorizontalAlignment="Center" Margin="0,0,0,24" Foreground="{DynamicResource AccentBrush}" FontWeight="Bold"/>
+                        <UniformGrid Columns="2">
+                            <Button Content="▶  ЩЕ РАЗ" Style="{StaticResource PrimaryButtonStyle}" Click="StartGame_Click" Margin="0,0,6,0"/>
+                            <Button x:Name="BtnCloseOverlay" Content="Переглянути поле" Style="{StaticResource ThemeButtonStyle}" Click="CloseOverlay_Click" Margin="6,0,0,0"/>
+                        </UniformGrid>
+                    </StackPanel>
+                </Border>
+            </Border>
+
+        </Grid>
+    </Grid>
+</Window>
